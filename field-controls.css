@@ -1,0 +1,26 @@
+.field-card{position:absolute;right:26px;top:128px;width:206px;padding:6px;border-radius:10px;box-shadow:0 2px 12px #203e3a0e;border:1px solid #7a918629;background:rgba(250,251,247,.94);color:#324842}
+.field-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.field-choices button{min-height:30px;border-radius:6px;font-size:13px;color:#61716c;letter-spacing:.03em}
+.field-choices button:hover{background:#ecf0e9}
+.field-choices [aria-pressed="true"]{background:#e4ece5;color:#2d5147;font-weight:620}
+.field-range{padding:9px 6px 3px}
+.field-caption,.field-depth-copy{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.4}
+.field-caption>strong{font-weight:570}
+.field-caption>small,.field-depth-row output,.field-ticks{font:11px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:#5f706b}
+.field-shade{height:6px;margin:6px 0 2px;border-radius:2px;box-shadow:inset 0 0 0 1px #3f5c5714}
+.field-ticks{display:flex;justify-content:space-between}
+.field-depth-row{display:block;border-top:1px solid #738c7e28;margin:6px 6px 0;padding:6px 0 1px}
+.field-depth-row input{width:100%;margin:5px 0 0;accent-color:#4e766c;height:13px;cursor:pointer}
+.field-empty{font-size:12px;color:#5f706b;margin:4px 0}
+.open-field{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border-top:1px solid var(--hair);margin-top:5px;padding:11px 1px 0;font-size:13px}
+.open-field .ico{width:13px;height:13px;color:#6d8177}
+.open-field:hover{color:#34766d}
+@media(max-width:760px){.field-card{right:12px;top:auto;bottom:174px;width:165px}.field-choices button{font-size:12px;min-height:26px}}
+@media(max-width:650px){.field-card{bottom:147px}}
+@media(max-width:380px){.field-card{bottom:197px}}
+@media(max-height:575px) and (min-width:651px){.field-card{top:110px}}
+@media print{.field-card{box-shadow:none}}
+
+.field-probe{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px dashed #899b8f4d;margin-top:6px;padding-top:5px;font:10px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.field-probe span{color:#5f706b}
+.field-probe b{font-weight:600;color:#34544d}

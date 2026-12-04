@@ -1,0 +1,55 @@
+.sea-map-picker {
+  --map-text:#292e2a;--map-muted:#5c675f;--map-line:rgb(44 60 47 / .15);
+  width:min(29rem,calc(100vw - 2rem));max-width:none;max-height:calc(100dvh - 2rem);box-sizing:border-box;
+  margin:auto;padding:0;color-scheme:light;color:var(--map-text);background:rgb(249 249 242 / .95);
+  backdrop-filter:blur(22px);border:1px solid rgb(47 61 50 / .18);border-radius:12px;
+  box-shadow:0 16px 58px rgb(17 32 29 / .21);font-family:inherit;overflow:auto;
+}
+.sea-map-picker::backdrop {background:rgb(20 31 27 / .24);backdrop-filter:blur(3px)}
+.sea-map-picker * {box-sizing:border-box}
+.sea-map-sheet {display:block;margin:0;padding:15px}
+.sea-map-head,.sea-map-actions,.sea-map-name {display:flex;align-items:center;gap:10px}
+.sea-map-head {justify-content:space-between;margin:0 2px 11px 5px}
+.sea-map-head h2 {margin:0;font:inherit;font-size:18px;font-weight:600;line-height:1.4;color:var(--map-text)}
+.sea-map-picker button {font:inherit;cursor:pointer}
+.sea-map-close {display:grid;place-content:center;color:var(--map-muted);background:transparent;border:0;padding:0;width:30px;height:30px;border-radius:5px;font-size:21px!important}
+.sea-map-close:hover,.sea-map-card:hover {background:rgb(47 74 55 / .055)}
+.sea-map-options {display:grid;gap:4px}
+.sea-map-card {position:relative;display:flex;align-items:center;gap:12px;padding:8px;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background .12s}
+.sea-map-card.chosen {background:rgb(69 104 81 / .08);border-color:var(--map-line)}
+.sea-map-card:has(.sea-map-radio:focus-visible),.sea-map-picker button:focus-visible {outline:2px solid #4a796c;outline-offset:2px}
+.sea-map-radio {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+.sea-map-preview {width:82px;aspect-ratio:1.6;flex-shrink:0;overflow:hidden;border-radius:4px;border:1px solid var(--map-line);background:#d3dfd9}
+.sea-map-image {width:100%;height:100%;display:block;object-fit:cover;filter:saturate(.7)}
+.sea-map-copy {min-width:0;flex:1}
+.sea-map-name {flex-wrap:wrap;gap:3px 10px}
+.sea-map-copy strong {font-size:15px;font-weight:570;line-height:1.4}
+.sea-map-copy p {margin:4px 0 0;color:var(--map-muted);font-size:13px;line-height:1.35}
+.sea-map-size {color:#5d695e;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+.sea-map-choice {margin:0 6px 0 1px;flex:0 0 16px;height:16px;width:16px;display:grid;place-items:center}
+.sea-map-card.chosen .sea-map-choice::before {content:"";display:block;width:6px;height:10px;border-right:1.7px solid #427963;border-bottom:1.7px solid #427963;transform:translateY(-2px) rotate(45deg)}
+.sea-map-actions {margin:12px 0 0;padding:12px 0 0;max-width:none;border:0;border-top:1px solid var(--map-line);flex-wrap:wrap;gap:6px}
+.sea-map-note {margin-right:auto;color:var(--map-muted);font-size:12px}
+.sea-map-cancel,.sea-map-apply {border-radius:5px;min-height:32px;padding:5px 12px;font-size:13px!important}
+.sea-map-cancel {background:transparent;border:1px solid var(--map-line);color:var(--map-text)}
+.sea-map-apply {background:#303630;color:#f7f7f1;border:1px solid #303630;font-weight:600!important}
+.sea-map-apply:disabled {opacity:.38;cursor:default}
+@media(max-width:400px){.sea-map-sheet{padding:12px}.sea-map-card{gap:9px;padding:7px}.sea-map-preview{width:64px}.sea-map-name{display:grid}.sea-map-copy p{font-size:12px}.sea-map-size{font-size:11px}}
+
+.sea-map-picker {width:min(33rem,calc(100vw - 24px));background:#fcfcf8}
+.sea-map-sheet {padding:18px}
+.sea-map-head {margin:0 0 16px}
+.sea-map-open {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sea-map-open .sea-map-card {display:block;position:relative;border:1px solid #dce2d9;padding:6px 6px 10px;border-radius:9px}
+.sea-map-open .sea-map-card.chosen {border-color:#73957d;background:#edf3eb}
+.sea-map-open .sea-map-preview {width:100%;aspect-ratio:2.05;border:0;border-radius:5px;background:#d3e8e4}
+.sea-map-open .sea-map-name {align-items:baseline;margin:9px 4px 0;gap:3px 6px}
+.sea-map-open .sea-map-size {font-size:11px}
+.sea-map-open .sea-map-choice {position:absolute;top:10px;right:7px;background:#fcfcf8;border-radius:30px;margin:0;display:none}
+.sea-map-open .chosen .sea-map-choice {display:grid}
+.sea-map-open .sea-map-copy p {margin:4px 4px 0;font-size:12px}
+.sea-map-coastal {margin-top:9px;border-top:1px solid #dce2da}
+.sea-map-coastal summary {cursor:pointer;color:#53675a;font-size:14px;padding:11px 3px 4px}
+.sea-map-coastal[open] summary {padding-bottom:8px}
+.sea-map-coast-list {display:grid;gap:2px}
+.sea-map-actions {margin-top:9px}

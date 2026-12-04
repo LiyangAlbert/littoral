@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f8f5">
+<title>LITTORAL</title>
+<link rel="stylesheet" href="./scenario-studio.css"><link rel="icon" href="./brand.svg" type="image/svg+xml"><link rel="stylesheet" href="./main.css"><link rel="stylesheet" href="./maps.css"><link rel="stylesheet" href="./lab.css"><link rel="stylesheet" href="./select-control.css"><link rel="stylesheet" href="./layout-editor.css"><link rel="stylesheet" href="./workspace.css">
+<link rel="stylesheet" href="./field-controls.css">
+<link rel="preload" href="./assets/fonts/littoral-figures.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./numerals.css">
+<link rel="stylesheet" href="./radar.css">
+</head><body>
+<main id="viewer" class="workspace">
+  <div id="stage" class="stage">
+    <div class="render-layer" id="seascape-layer" hidden><canvas id="sea" aria-label="三维实景海域" tabindex="0"></canvas></div>
+    <div class="render-layer boot-seascape" id="table-layer"><canvas id="board" aria-label="三维海域沙盘，可旋转、平移、缩放和选择载具" tabindex="0"></canvas></div>
+    <div id="scene-loading" class="scene-loading" hidden>
+      <div><span id="scene-load-title" role="status" aria-live="polite">正在准备海域实景</span><small id="scene-load-count"></small></div>
+      <progress id="scene-load-meter" aria-labelledby="scene-load-title" aria-describedby="scene-load-count"></progress>
+    </div>
+  </div>
+  <header class="mast overlay">
+    <a class="brand" href="./" aria-label="LITTORAL 主页"><img src="./brand.svg" alt="" width="32" height="32"><span>LITTORAL</span></a>
+    <span class="mast-rule"></span>
+    <nav aria-label="工作空间"><button id="nav-work" class="mast-tab active" aria-current="page"><i data-i="workspace"></i>工作台</button><button class="mast-tab" data-lab="experiments" aria-label="实验记录"><i data-i="flask"></i><span>实验<span class="mast-detail">记录</span></span></button><button class="mast-tab" data-lab="model" aria-label="模型接口"><i data-i="code"></i><span>模型<span class="mast-detail">接口</span></span></button></nav>
+    <div class="mast-right"><span id="live-badge" class="live"><b></b><span>载入中</span></span><span class="mast-rule"></span><button class="icon-btn" data-lab="guide" title="操作指南" aria-label="操作指南"><i data-i="help"></i></button><button class="icon-btn" id="hide-ui" title="专注模式 · H" aria-label="隐藏界面"><i data-i="hide"></i></button></div>
+  </header>
+  <section class="location scene-selector overlay" aria-label="海域与任务">
+    <h1 class="scene-heading"><button type="button" class="scene-selector-row scene-map-control location-name" id="change-map" title="选择海域地图" aria-haspopup="dialog" aria-labelledby="scene-map-label map-title">
+      <span class="scene-selector-icon" aria-hidden="true"><i data-i="map"></i></span>
+      <span class="scene-selector-copy"><span class="scene-selector-label" id="scene-map-label">海域<span class="ui-sr">地图</span></span><strong id="map-title">无界远海</strong></span>
+      <span class="scene-selector-caret" aria-hidden="true"></span>
+    </button></h1>
+    <div class="scene-selector-row scene-task-control mission-select">
+      <span class="scene-selector-icon" aria-hidden="true"><i data-i="route"></i></span>
+      <span class="scene-selector-label" aria-hidden="true">任务</span>
+      <select id="scenario" aria-label="任务场景"></select>
+    </div>
+    <div id="mission-progress" class="mission-progress" hidden></div>
+    <span id="map-english" hidden>OPEN OCEAN</span>
+  </section>
+  <div class="display-switch glass overlay" aria-label="显示模式">
+    <button data-display="board" aria-pressed="false"><i data-i="cube"></i>沙盘</button><button data-display="diagram" aria-pressed="false"><i data-i="diagram"></i>极简</button><button data-display="sea" aria-pressed="true"><i data-i="waves"></i>实景</button>
+  </div>
+  <aside id="field-card" class="field-card overlay" aria-label="极简视图科学图层" hidden>
+    <div class="field-choices" role="group" aria-label="科学图层">
+      <button type="button" data-science="none" aria-pressed="true">网格</button>
+      <button type="button" data-science="depth" aria-pressed="false">水深</button>
+      <button type="button" data-science="current" aria-pressed="false">流速</button>
+    </div>
+    <div id="field-range" class="field-range" aria-label="热图色标" title="点按热图读取数值" hidden>
+      <div class="field-caption"><strong id="field-caption"></strong><small id="field-unit"></small></div>
+      <div class="field-shade" id="field-shade"></div><div class="field-ticks" id="field-ticks"><span></span><span></span><span></span></div>
+      <div id="field-empty" class="field-empty" hidden>此深度无水域</div>
+      <output id="field-probe" class="field-probe" hidden aria-label="热图采样值"><span></span><b></b></output>
+    </div>
+    <label id="field-depth-row" class="field-depth-row" for="field-depth" hidden><span class="field-depth-copy"><span>切片深度</span><output id="field-depth-output" for="field-depth">0 m</output></span>
+      <input type="range" id="field-depth" min="0" max="50" value="0" step="1">
+    </label>
+  </aside>
+  <div class="top-camera overlay"><button id="open-layout" class="layout-trigger" aria-expanded="false" title="编辑载具初始位置"><i data-i="placement"></i><span>初始布设</span></button><button class="glass small-btn" id="view-choice" data-panel="camera" aria-expanded="false"><i data-i="camera"></i><span id="view-name">自由视角</span><i data-i="chevdown"></i></button></div>
+  <nav class="tool-rail glass overlay" aria-label="场景工具">
+    <button data-panel="environment" title="水文环境" aria-label="水文环境" aria-expanded="false"><i data-i="sliders"></i><span>环境</span></button>
+    <button data-panel="fleet" title="编队与驾驶" aria-label="编队与驾驶" aria-expanded="false"><i data-i="fleet"></i><span>编队</span></button>
+    <button data-panel="layers" title="显示图层" aria-label="显示图层" aria-expanded="false"><i data-i="layers"></i><span>图层</span></button>
+    <button data-panel="telemetry" title="运动遥测" aria-label="运动遥测" aria-expanded="false"><i data-i="activity"></i><span>遥测</span></button>
+  </nav>
+  <aside class="sheet glass" id="tool-sheet" hidden aria-label="场景设置">
+    <div class="sheet-head"><h2 id="sheet-title">水文环境</h2><button class="icon-btn" data-close-panel title="收起" aria-label="收起面板"><i data-i="x"></i></button></div>
+    <section id="pane-environment" class="sheet-pane" hidden>
+      <div class="field-name">天气</div><div class="weather-picks" id="weather-picks" aria-label="天气预设"></div><details class="env-extra sky-detail"><summary>天空光照</summary>
+      <div class="sky-presets" aria-label="天空预设">
+        <button type="button" data-sky="clear"><i class="sky-sample clear"></i>晴空</button><button type="button" data-sky="cloud"><i class="sky-sample cloud"></i>积云</button>
+        <button type="button" data-sky="sunset"><i class="sky-sample sunset"></i>日落</button><button type="button" data-sky="overcast"><i class="sky-sample overcast"></i>阴天</button>
+      </div></details><div class="thin-rule"></div><div class="field-name">水面状态</div>
+      <div id="hydro-choices" class="seg"><button data-hydro="flat">平静</button><button data-hydro="ripple">波纹</button><button data-hydro="swell">轻浪</button></div>
+      <div class="slider-field"><label for="clarity">水体清澈度</label><output for="clarity" id="clarity-out">85%</output><input id="clarity" type="range" min="0.2" max="1" value="0.85" step="0.01"></div>
+      <div class="thin-rule"></div>
+      <div class="slider-field"><label for="current-speed">表层流速</label><output id="current-speed-out" for="current-speed"></output><input id="current-speed" type="range" min="0" max="3" step="0.01" value=".65"></div>
+      <div class="slider-field"><label for="current-dir">表层流向</label><output id="current-dir-out" for="current-dir"></output><input id="current-dir" type="range" min="0" max="359" step="1" value="65"></div>
+      <div class="slider-field"><label for="wave-height">波高</label><output id="wave-height-out" for="wave-height"></output><input id="wave-height" type="range" min="0" max="1.5" step=".01" value=".24"></div>
+      <details class="env-extra"><summary>风场与涌浪</summary><div id="wave-wind"></div></details>
+      <details class="env-extra"><summary>水下分层洋流</summary><div id="water-profile"></div></details>
+    </section>
+    <section id="pane-fleet" class="sheet-pane" hidden><button type="button" class="studio-open" data-studio>编排场景与载具<span aria-hidden="true">↗</span></button><div id="fleet-list"></div><div class="thin-rule"></div><div class="selection-title"><b id="detail-name">海巡一号</b><span id="hull-size"></span></div><div class="formrow"><label for="control-mode">控制模式</label><select id="control-mode"><option value="film" disabled hidden>航迹回放</option><option value="auto">自动航行</option><option value="manual">手动驾驶</option><option value="model">模型控制</option></select></div><div id="manual-controls" hidden><small>W / S 油门 · A / D 舵向 · X 回舵</small><div class="drive-buttons"><button data-drive="a">左舵</button><button data-drive="w">加速</button><button data-drive="s">减速</button><button data-drive="d">右舵</button></div><div class="drive-buttons vertical-drive" id="vertical-controls" hidden><button data-drive="r">上升 R</button><button data-drive="f">下降 F</button><button data-drive="v">回中 V</button></div><small id="drive-values"></small></div></section>
+    <section id="pane-layers" class="sheet-pane" hidden>
+      <label class="layer-row"><span><i data-i="tag"></i>载具标识</span><input type="checkbox" data-layer="labels" checked><i class="switch"></i></label>
+      <label class="layer-row"><span><i data-i="route"></i>历史航迹</span><input type="checkbox" data-layer="trails"><i class="switch"></i></label>
+      <label class="layer-row"><span><i data-i="flow"></i>流场矢量</span><input type="checkbox" data-layer="flow"><i class="switch"></i></label>
+      <label class="layer-row"><span><i data-i="range"></i>采样可达域</span><input type="checkbox" data-layer="reach"><i class="switch"></i></label>
+      <label class="layer-row"><span><i data-i="map"></i>航区边界</span><input type="checkbox" data-layer="grid"><i class="switch"></i></label>
+      <button type="button" class="open-field" id="open-field"><span>科学热图</span><i data-i="chevright"></i></button>
+      <div class="formrow" id="horizon-control" hidden><label for="horizon">预测时域</label><select id="horizon"><option value="6">6 秒</option><option value="12" selected>12 秒</option><option value="20">20 秒</option><option value="30">30 秒</option></select></div>
+    </section>
+    <section id="pane-telemetry" class="sheet-pane" hidden><div class="seg"><button data-metric="sog" class="active">航速</button><button data-metric="heading">航向</button><button data-metric="turnRate">转向率</button></div><div id="chart-legend" class="chart-legend"></div><div class="chart-wrap"><canvas id="chart" aria-label="最近六十秒各载具运动遥测"></canvas></div><div class="thin-rule"></div><div class="selection-title"><b id="data-vessel">USV-01</b><span class="render-state"><span id="render-mode">三维</span><i></i><span id="fps"></span></span></div><dl class="metrics"><div><dt>航迹向</dt><dd><span id="m-cog"></span> °</dd></div><div><dt>航迹偏角</dt><dd><span id="m-rudder"></span> °</dd></div><div><dt>推进量</dt><dd id="motor-value"></dd></div><div><dt>实际舵量</dt><dd id="helm-value"></dd></div></dl><div class="coords" id="stage-coords"></div></section>
+    <section id="pane-camera" class="sheet-pane camera-list" hidden>
+      <button data-view="board"><i data-i="cube"></i>三维沙盘</button><button data-view="section"><i data-i="slice"></i>水体剖面</button><button data-view="diagram"><i data-i="diagram"></i>极简示意</button><div class="thin-rule"></div><button data-view="iso"><i data-i="orbit"></i>自由视角</button><button data-view="top"><i data-i="map"></i>垂直俯视</button><button data-view="follow"><i data-i="focus"></i>跟随载具</button><button data-view="underwater"><i data-i="waves"></i>水下观察</button>
+      <section class="board-lens" id="board-lens" aria-label="沙盘镜头">
+        <h3>沙盘镜头</h3>
+        <div class="orbit-presets" role="group" aria-label="观察角度">
+          <button type="button" data-orbit-angle="36" aria-pressed="false" title="俯角 36°">斜俯</button>
+          <button type="button" data-orbit-angle="90" aria-pressed="false" title="俯角 90°">正上方</button>
+          <button type="button" data-orbit-angle="15" aria-pressed="false" title="俯角 15°">低角</button>
+        </div>
+        <details class="lens-scale">
+          <summary><span>垂向比例</span><output id="vertical-scale-out" for="vertical-scale">1.0×</output></summary>
+          <div class="slider-field">
+            <input type="range" id="vertical-scale" aria-label="垂向显示比例" aria-valuetext="1.0 倍" min="0.6" max="2.4" step="0.1" value="1">
+          </div>
+          <p>拖动旋转，滚轮或双指捏合缩放。</p>
+        </details>
+      </section>
+      <div class="thin-rule"></div><button id="fullscreen"><i data-i="expand"></i>全屏显示</button><button id="recenter"><i data-i="reset"></i>复位视角</button>
+    </section>
+  </aside>
+  <aside id="layout-editor" aria-label="初始布设" hidden></aside>
+  <button id="ship-hud" class="glass ship-hud overlay" data-panel="fleet" title="查看载具与驾驶控制" aria-expanded="false"><div class="hud-name"><strong id="art-id">USV-01</strong><small id="inspect-name">海巡一号</small><i data-i="chevright"></i></div><div class="hud-bottom"><img id="inspect-img" src="assets/survey-amber.webp" alt=""><div class="hud-readings"><div><label>航速</label><b id="m-speed">—</b><small>m/s</small></div><div><label id="hud-secondary">航向</label><b id="m-heading">—</b><small id="heading-unit">°</small></div></div></div></button>
+  <div class="race-hud glass overlay" id="race-hud" hidden aria-label="双队航标赛积分"></div>
+  <section class="timeline glass overlay" aria-label="播放与航行控制">
+    <div class="transport-main">
+      <button type="button" class="run-btn" id="run" title="开始推演" aria-label="开始推演"><i data-i="play"></i><span>开始推演</span></button>
+      <div class="time-readout"><small id="clock-label">仿真时间</small><strong id="sim-clock">00:00:00</strong></div>
+      <div class="rate-input"><select id="rate" aria-label="仿真倍率"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select><i data-i="chevdown"></i></div>
+      <div class="transport-actions"><button type="button" class="icon-btn" id="step" title="单步推进" aria-label="单步推进"><i data-i="step"></i></button><button type="button" class="icon-btn" id="reset" title="重置仿真" aria-label="重置仿真"><i data-i="reset"></i></button></div>
+      <div class="home-navigation">
+        <label for="home-nav-mode" id="home-nav-label">航行模式</label>
+        <select id="home-nav-mode" aria-labelledby="home-nav-label">
+          <option value="film">回放</option><option value="auto">自动航行</option><option value="manual">手动驾驶</option><option value="model">模型控制</option>
+        </select>
+      </div>
+    </div>
+    <label id="film-seek-wrap" class="film-seek-wrap" hidden>
+      <span id="film-seek-label" class="ui-sr">追逃回放进度</span>
+      <input type="range" id="film-seek" min="0" max="100" step="0.1" value="0" aria-labelledby="film-seek-label">
+    </label>
+  </section>
+  <div class="nav-instruments overlay">
+    <section id="fleet-radar" class="fleet-radar" aria-label="航行雷达">
+      <button type="button" class="radar-toggle" data-radar-toggle aria-controls="fleet-radar-body" aria-expanded="false" aria-label="展开雷达">
+        <svg class="radar-sign" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 8.8a4.3 4.3 0 1 0 1.4 3.2M12 12l6-6"/><circle cx="12" cy="12" r="1"/></svg>
+        <span>航行雷达</span><i class="radar-chevron" aria-hidden="true"></i>
+      </button>
+      <div id="fleet-radar-body" data-radar-body hidden>
+        <div data-radar-screen></div>
+        <div class="radar-readings"><span>量程 <b data-radar-range></b></span><span>载具 <b data-radar-count></b></span></div>
+      </div>
+    </section>
+    <div class="view-tools"><div class="compass glass" aria-label="方位"><b>N</b><svg id="compass-arrow" viewBox="0 0 32 32"><path d="m16 3 5.5 14L16 15 10.5 17Z" fill="#475a5d"/><path d="M16 29 10.5 17 16 19 21.5 17Z" fill="#acb9b9"/></svg></div><div class="zoom-tools glass"><button id="zoom-in" title="放大" aria-label="放大"><i data-i="plus"></i></button><span></span><button id="zoom-out" title="缩小" aria-label="缩小"><i data-i="minus"></i></button></div></div>
+  </div>
+  <div class="under-depth glass overlay" id="under-depth" hidden><i data-i="waves"></i><span>水下</span><b id="depth-number"></b></div>
+  <button id="restore-ui" aria-label="显示界面" title="显示界面 · H" class="restore glass" hidden><i data-i="show"></i></button>
+</main>
+<dialog id="lab-dialog"><div class="dialoghead"><h2 id="lab-title">实验记录</h2><button class="icon-btn" id="close-lab" aria-label="关闭"><i data-i="x"></i></button></div><div id="lab-body"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script src="./icons.js"></script><script type="module" src="./app.js"></script></body></html>

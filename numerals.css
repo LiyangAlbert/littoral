@@ -1,0 +1,46 @@
+@font-face {
+  font-family: "Littoral Figures";
+  src: url("./assets/fonts/littoral-figures.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+}
+
+:root {
+  --numeric-font: "Littoral Figures", var(--sans);
+}
+
+:is(
+  #sim-clock, .rate-input select, .rate-input > .ps-select, .ps-menu[aria-label="仿真倍率"],
+  .hud-name strong, .hud-readings b, .hud-readings small, .row-name strong,
+  #hull-size, #drive-values, #depth-number, #scene-load-count, #mission-progress, .race-hud b,
+  .metrics dd, .coords, .render-state span, #fps, .chart-legend span, .chart-wrap canvas,
+  .slider-field output, .lens-scale output, .field-caption small, .field-depth-row output,
+  .field-ticks, .field-probe, .pe-unit-copy small, .pe-numeric input, .sea-map-size,
+  .profile-row input[type="number"], .sc-studio input[type="number"],
+  .pl-field input[type="number"], .pl-value, .pl-tag, .pl-slider output, .pl-table td,
+  #lab-body canvas, [data-radar-range], [data-radar-count]
+) {
+  font-family: var(--numeric-font);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+#sim-clock {
+  font-size: 15px;
+  font-weight: 530;
+  letter-spacing: .015em;
+}
+
+.hud-readings b {
+  font-size: 15px;
+  font-weight: 530;
+  letter-spacing: 0;
+}
+
+@media (max-width:650px) {
+  #sim-clock {font-size:14px}
+  .hud-readings b {font-size:13px}
+}
+@media (max-width:359px) {
+  .hud-bottom img {width:28px}
+}
